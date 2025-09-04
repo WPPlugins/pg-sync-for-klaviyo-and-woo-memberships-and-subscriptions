@@ -1,10 +1,10 @@
 === PG Sync for Klaviyo and Woo Memberships and Subscriptions ===
 Contributors: petergerard
-Donate link: https://pgerard.com/
+Donate link: https://paypal.me/pgice
 Tags: klaviyo, woocommerce memberships, woocommerce subscriptions
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 0.5
+Stable tag: 0.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,20 +63,23 @@ Yes, this plugin is free and open-source.
 
 == Changelog ==
 
-= 0.1 =
-* This is the first public version.
+= 0.6 =
+* Added properties for Subscription Amount and Subscription Manual Renewal
 
-= 0.2 =
-* Subscription fields and events for subscription changes.
-
-= 0.3 =
-* Batch sync
+= 0.5 =
+* Updated readme
 
 = 0.4 =
 * Use different API system
 
-= 0.5 =
-* Updated readme
+= 0.3 =
+* Batch sync
+
+= 0.2 =
+* Subscription fields and events for subscription changes.
+
+= 0.1 =
+* This is the first public version.
 
 == Upgrade Notice ==
 

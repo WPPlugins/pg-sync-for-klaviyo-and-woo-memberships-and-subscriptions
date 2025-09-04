@@ -2,7 +2,7 @@
 /**
 * Plugin Name: PG Sync for Klaviyo and Woo Memberships and Subscriptions
 * Description: A simple lightweight plugin to synch Woo Members and Subscribers to Klaviyo
-* Version: 0.5
+* Version: 0.6
 * Author: Peter Gerard
 * Author URI: https://pgerard.com/wordpress
 * Text Domain: pg-sync-for-klaviyo-and-woo-memberships-and-subscriptions
@@ -130,7 +130,7 @@ function kwms_api_key_settings_cb() {
 	?>
     <div>
         <input id="kwms-api-key" type="password" name="kwms_api_key" value="<?php echo esc_attr($kwms_api_key); ?>">
-        <br/><a href="https://www.klaviyo.com/settings/account/api-keys" target="_blank">Create a Private Key here.</a> Leave the Access Level on "Custom" and select "Read/Write" for Events, Metrics and Profiles. You can leave everything else on "No Access".
+        <br/><a href="https://www.klaviyo.com/settings/account/api-keys" target="_blank">Create a Private Key here.</a> Leave the Access Level on "Custom" and select "Full Access" for Events, Metrics and Profiles plus "Read Access" for Lists and Segments. You can leave everything else on "No Access".
     </div>
   <?php
 }
@@ -363,7 +363,7 @@ function kwms_sub_renewal_payment_failed($subscription) {
 // action for backgrounding
 add_action('kwms_sub_renewal_event_to_klaviyo_job', 'kwms_sub_renewal_event_to_klaviyo', 10, 3);
 function kwms_sub_renewal_event_to_klaviyo($subscription_id,$type) {
-  if (!kwms_ready()) {
+  if (!kwms_ready() || !function_exists('wcs_get_subscription')) {
     return;
   }
   
@@ -473,25 +473,28 @@ function kwms_sync_user_to_klaviyo($user_id, $user_membership_id, $event = false
   if (!empty($member_product)) {
     $data_params['attributes']['properties']['Membership_Product'] = $member_product->get_name();
   }
-  if (!empty($member_order)) {
+  if (!empty($member_order) && function_exists('wcs_get_subscriptions_for_order')) {
     
     $subs = wcs_get_subscriptions_for_order( $member_order, array('product_id' => $member_product->get_variation_id() )  ); // , 'order_type' => 'any'
-    $sub = array_shift($subs);
-    
-    //$data_params['attributes']['properties']['Membership_Paid_Date'] = $member_order->get_date_paid();
-    if (!empty($sub)) {
-      $data_params['attributes']['properties']['Subscription_Status'] = $sub->get_status();
-      $data_params['attributes']['properties']['Subscription_Period'] = $sub->get_billing_period();
-      $data_params['attributes']['properties']['Subscription_Interval'] = $sub->get_billing_interval();
-      $data_params['attributes']['properties']['Subscription_End_Date'] = $sub->get_date('end');
-      $data_params['attributes']['properties']['Subscription_Created_Date'] = $sub->get_date('date_created');
-      $data_params['attributes']['properties']['Subscription_Paid_Date'] = $sub->get_date('date_paid');
-      $data_params['attributes']['properties']['Subscription_Last_Order_Date'] = $sub->get_date('last_order_date_created');
-      $data_params['attributes']['properties']['Subscription_Last_Order_Paid_Date'] = $sub->get_date('last_order_date_paid');
-      $data_params['attributes']['properties']['Subscription_Next_Payment_Date'] = $sub->get_date('next_payment');
-      $data_params['attributes']['properties']['Subscription_Trial_End_Date'] = $sub->get_date('trial_end');
+    if (!empty($subs) && count($subs) > 0) {
+      $sub = array_shift($subs);
+      
+      //$data_params['attributes']['properties']['Membership_Paid_Date'] = $member_order->get_date_paid();
+      if (!empty($sub)) {
+        $data_params['attributes']['properties']['Subscription_Status'] = $sub->get_status();
+        $data_params['attributes']['properties']['Subscription_Period'] = $sub->get_billing_period();
+        $data_params['attributes']['properties']['Subscription_Interval'] = $sub->get_billing_interval();
+        $data_params['attributes']['properties']['Subscription_End_Date'] = $sub->get_date('end');
+        $data_params['attributes']['properties']['Subscription_Created_Date'] = $sub->get_date('date_created');
+        $data_params['attributes']['properties']['Subscription_Paid_Date'] = $sub->get_date('date_paid');
+        $data_params['attributes']['properties']['Subscription_Last_Order_Date'] = $sub->get_date('last_order_date_created');
+        $data_params['attributes']['properties']['Subscription_Last_Order_Paid_Date'] = $sub->get_date('last_order_date_paid');
+        $data_params['attributes']['properties']['Subscription_Next_Payment_Date'] = $sub->get_date('next_payment');
+        $data_params['attributes']['properties']['Subscription_Trial_End_Date'] = $sub->get_date('trial_end');
+        $data_params['attributes']['properties']['Subscription_Amount'] = $sub->get_total();
+        $data_params['attributes']['properties']['Subscription_Manual_Renewal'] = $sub->is_manual();
+      }
     }
-    
   }
   
   $url = KWMS_API_URL . '/api/profile-import';
