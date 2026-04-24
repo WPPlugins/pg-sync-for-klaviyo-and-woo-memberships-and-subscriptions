@@ -4,15 +4,15 @@ Donate link: https://paypal.me/pgice
 Tags: klaviyo, woocommerce memberships, woocommerce subscriptions
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 0.6
+Stable tag: 0.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-This is a very lightweight plugin that synchs WooCommerce Memberships (and optionally Subscriptions) to Klaviyo.
+This is a very lightweight plugin that synchs WooCommerce Memberships and/or Subscriptions to Klaviyo.
 
 == Description ==
 
-If you use WooCommerce Memberships and Klaviyo, you will want to use this plugin. It enables you to synch membership status changes to Klaviyo. If you also use WooCommerce Subscriptions, it will also synch subscription info and renewal events.
+If you use WooCommerce Memberships or Subscriptions and Klaviyo, you will want to use this plugin. It enables you to synch membership status changes to Klaviyo. If you use WooCommerce Subscriptions, it will also synch subscription info and events.
 
 This plugin should probably be used in conjunction with Klaviyo's official WooCommerce integration since this plugin is only synching status changes from WooCommerce Memberships and Susbcriptions. It does not build full profiles nor synch orders (which the official plugin does just fine).
 
@@ -28,13 +28,15 @@ To use:
 
 From now on, whenever a Membership status changes, it will be synchronized to Klaviyo. If the Membership is related to a Product, the Product Name will also be synched. In Klaviyo, you will see the current status on a user's profile properties, and you will see a list of events for every status change. 
 
-Subscription renewal events are also synched - both failures and successful renewal payments.
+Subscription status changes, switches, renewal failures and successful payments are also synched.
 
 Note: The API updates are delayed by 5 minutes to avoid multiple status change updates in a short succession (which would happen if you are using WooCommerce Subscriptions since it pauses and reactivates Memberships during the renewal process).
 
 = Current Limitations =
 
 If you use multiple Membership Plans, you'll only see the one with the most recent change on the user's Profile in Klaviyo. 
+
+This plugin is ideal for stores that have one Membership Plan and allow customers to have only one Subscription.
 
 == External services ==
 
@@ -62,6 +64,12 @@ Yes, this plugin is free and open-source.
 1. Properties and events synched to Klaviyo.
 
 == Changelog ==
+
+= 0.7 =
+* Refactor
+* Send subscription status change and switch events
+* Send Subscription Product Name
+* Import profile on subscription changes
 
 = 0.6 =
 * Added properties for Subscription Amount and Subscription Manual Renewal
