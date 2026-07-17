@@ -3,8 +3,8 @@ Contributors: petergerard
 Donate link: https://paypal.me/pgice
 Tags: klaviyo, woocommerce memberships, woocommerce subscriptions
 Requires at least: 5.0
-Tested up to: 6.8
-Stable tag: 0.7
+Tested up to: 7.0
+Stable tag: 0.8
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -64,6 +64,9 @@ Yes, this plugin is free and open-source.
 1. Properties and events synched to Klaviyo.
 
 == Changelog ==
+
+= 0.8 =
+* Allow uppercase letters in API key. Reported by @benmcmahon
 
 = 0.7 =
 * Refactor

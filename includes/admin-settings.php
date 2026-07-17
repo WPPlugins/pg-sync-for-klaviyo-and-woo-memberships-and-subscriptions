@@ -134,7 +134,7 @@ function kwms_settings_init() {
 }
 
 function kwms_sanitize_api_key( $value ) {
-    return preg_replace("/[^a-z0-9_]/", '', $value);
+    return trim( sanitize_text_field( $value ) );
   }
   function kwms_sanitize_boolint( $value ) {
     if ((int)$value == 1) {
