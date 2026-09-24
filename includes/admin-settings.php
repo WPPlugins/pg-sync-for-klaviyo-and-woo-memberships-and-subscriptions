@@ -206,7 +206,30 @@ function kwms_settings_page_html() {
 	if (!current_user_can('manage_options')) {
 		return;
 	}
+
+  // handle attempts to sync a single user + plan
+  if (!empty($_GET["sync_user_id"]) && !empty($_GET["plan_id"])) {
+    check_admin_referer('kwms_sync_user_membership');
+    $user_id = absint(sanitize_text_field($_GET["sync_user_id"]));
+    $plan_id = absint(sanitize_text_field($_GET["plan_id"]));
+    if ($user_id > 0 && $plan_id > 0) {
+      $user_membership = wc_memberships_get_user_membership( $user_id, $plan_id );
+      if ($user_membership && false === as_has_scheduled_action( 'kwms_sync_user_to_klaviyo_job', array($user_id, $user_membership->get_id(), false) ) ) {
+        as_enqueue_async_action( 'kwms_sync_user_to_klaviyo_job', array($user_id, $user_membership->get_id(), false) );
+        $notice = "Sync started for user ".$user_id." and plan ".$plan_id." in the background.";
+      }
+      else {
+        $notice = "Sync NOT started. Membership not found or sync in progress.";
+      }
+    }
+    else {
+      $notice = "Invalid User ID or Plan ID.";
+    }
+    wp_redirect( add_query_arg( array('page' => 'kwms-settings-page', 'notice'=> $notice), admin_url( 'admin.php' ) ) );
+    exit();
+  }
   
+  // handle reqeusts to start batch syncing of a membership plan
   if (!empty($_GET["batch"])) {
     check_admin_referer('kwms_batch');
     if ($_GET["batch"]!="kill") {
@@ -253,6 +276,7 @@ function kwms_settings_page_html() {
   List size: <?php echo esc_html(kwms_get_list_size(kwms_list_id())); ?>
   Segment size: <?php echo esc_html(kwms_get_segment_size(kwms_segment_id())); ?>
   <div>
+    <h3>Manual Actions:</h3>
     <p>
       
       <?php
@@ -263,24 +287,43 @@ function kwms_settings_page_html() {
         <a href="<?php echo esc_url(wp_nonce_url( add_query_arg( array('page' => 'kwms-settings-page', 'batch'=> 'kill'), admin_url( 'admin.php' ) ), 'kwms_batch' )); ?>">Cancel all jobs</a>
       <?php endif;
       
-      if ( $job_count < 10 && kwms_ready() ) :
+      if ( kwms_ready() ) :
         // TODO only have one plan selected for synching?
-        $all_plans = wc_memberships_get_membership_plans();
-        ?>
+        $all_plans = wc_memberships_get_membership_plans(); ?>
         <form method="GET" action="<?php echo esc_url(admin_url( 'admin.php' )); ?>">
-          <?php wp_nonce_field('kwms_batch'); ?>
+          <?php wp_nonce_field('kwms_sync_user_membership'); ?>
           <input type="hidden" name="page" value="kwms-settings-page" />
-          <label for="batch_id">Membership Plan:</label> 
-          <select id="batch_id" name="batch">
+
+          <label for="sync_user_id">User ID:</label> 
+          <input type="number" name="sync_user_id" id="sync_user_id" />
+          
+          <label for="sync_user_plan_id">Membership Plan:</label> 
+          <select id="sync_user_plan_id" name="plan_id">
             <?php
             foreach( $all_plans as $plan_id => $plan ) {
               echo "<option value=\"" . esc_attr($plan_id) . "\">" . esc_html($plan->name) . "</option>";
             }
             ?>
           </select>
-          <input type="submit" value="Start Batch" class="button button-secondary" />
+          <input type="submit" value="Sync User" class="button button-secondary" />
         </form>
-      <?php endif; ?>
+        <?php if ( $job_count < 10 ) : ?>
+          <br/>
+          <form method="GET" action="<?php echo esc_url(admin_url( 'admin.php' )); ?>">
+            <?php wp_nonce_field('kwms_batch'); ?>
+            <input type="hidden" name="page" value="kwms-settings-page" />
+            <label for="batch_id">Sync all users with Membership Plan:</label> 
+            <select id="batch_id" name="batch">
+              <?php
+              foreach( $all_plans as $plan_id => $plan ) {
+                echo "<option value=\"" . esc_attr($plan_id) . "\">" . esc_html($plan->name) . "</option>";
+              }
+              ?>
+            </select>
+            <input type="submit" value="Start Batch" class="button button-secondary" />
+          </form>
+        <?php endif;
+      endif; ?>
       
     </p>
   </div>

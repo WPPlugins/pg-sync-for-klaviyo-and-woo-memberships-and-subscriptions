@@ -24,25 +24,23 @@ function kwms_sync_user_to_klaviyo($user_id, $user_membership_id, $event = false
   $member_plan = $plan->get_name();
   $member_status = $user_membership->get_status();
   $member_product = $user_membership->get_product(true);
-  $member_order = $user_membership->get_order();
   
   // build properties for profile and event
   $profile_and_event_properties = [
     "Membership_Plan" => $member_plan,
     "Membership_Status" => $member_status,
+    "Membership_ID" => $user_membership_id,
   ];
   if (!empty($member_product)) {
     $profile_and_event_properties['Membership_Product'] = $member_product->get_name();
   }
 
-  if (!empty($member_order) && function_exists('wcs_get_subscriptions_for_order')) {
-    
-    $subs = wcs_get_subscriptions_for_order( $member_order, array('product_id' => $member_product->get_variation_id() )  ); // , 'order_type' => 'any'
-    if (!empty($subs) && count($subs) > 0) {
-      $sub = array_shift($subs);
+  if ( function_exists('wcs_get_subscription')) {
+    $sub = kwms_get_subscription_from_user_membership( $user_membership );
+    if (!empty($sub)) {
       $profile_and_event_properties = kwms_add_subscription_properties($profile_and_event_properties, $sub);
     }
-  }  
+  }
   
   $success = kwms_klaviyo_profile_import($user_id, $user_info, $profile_and_event_properties);
   if ($success === false) {
@@ -96,65 +94,6 @@ function kwms_klaviyo_profile_import($user_id, $user_info, $profile_and_event_pr
   }
 }
 
-
-// this function will send an EVENT to klaviyo
-// action for backgrounding
-add_action('kwms_member_change_event_to_klaviyo_job', 'kwms_member_change_event_to_klaviyo', 10, 3);
-function kwms_member_change_event_to_klaviyo($user_id, $user_email, $event_properties) {
-  if (!kwms_ready()) {
-    return;
-  }
-
-  // EVENT
-
-  $event_data = [
-      "type" => "event",
-      "attributes" => [
-        "properties" => $event_properties,
-        "metric" => [
-          "data" => [
-            "type" => "metric",
-            "attributes" => [
-              "name" => "Membership Status Changed"
-            ]
-          ]
-        ],
-        "profile" => [
-          "data" => [
-            "type" => "profile",
-            "attributes" => [
-              "email" => $user_email,
-              //"external_id" => $user_id
-            ]
-          ]
-        ]
-      ]
-    ];
-  if ( kwms_sync_external_id() ) {
-    $event_data['attributes']['profile']['data']['attributes']['external_id'] = $user_id;
-  }
-  
-  $url = KWMS_API_URL . '/api/events';
-  $headers = array(
-    'Content-Type' => 'application/json',
-    'Authorization' => 'Klaviyo-API-Key ' . kwms_api_key(), 
-    'revision' => KWMS_API_REVISION
-  );
-  $response = \WpOrg\Requests\Requests::post($url, $headers, json_encode(['data' => $event_data]));
-  $body = json_decode($response->body);
-  if ( $response->success && empty($body->errors) ) {
-    kwms_plugin_log( 'Req - Sent Klaviyo event' , 'NOTICE' );
-    kwms_plugin_log( 'klaviyo event API response:', 'DEBUG' );
-    kwms_plugin_log( $response->body, 'DEBUG' );
-  }
-  else {
-    kwms_plugin_log( 'Req - API Error ' . $response->status_code . ' on POST /events', 'ERROR' );
-    kwms_plugin_log( 'klaviyo event API response:', 'ERROR' );
-    kwms_plugin_log( $response->body, 'ERROR' );
-    return false;
-  }
-
-}
 
 // this function will batch update all memberships for a given plan to klaviyo
 // action for backgrounding

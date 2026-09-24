@@ -71,6 +71,7 @@ function kwms_add_subscription_properties($profile_and_event_properties, $sub) {
         $profile_and_event_properties['Subscription_Trial_End_Date'] = $sub->get_date('trial_end');
         $profile_and_event_properties['Subscription_Amount'] = $sub->get_total();
         $profile_and_event_properties['Subscription_Manual_Renewal'] = $sub->is_manual();
+        $profile_and_event_properties['Subscription_ID'] = $sub->get_id();
         // add subscription product name
         $subscription_items = $sub->get_items();
         if (!empty($subscription_items)) {

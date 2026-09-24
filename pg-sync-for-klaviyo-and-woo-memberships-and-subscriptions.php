@@ -2,7 +2,7 @@
 /**
 * Plugin Name: PG Sync for Klaviyo and Woo Memberships and Subscriptions
 * Description: A simple lightweight plugin to synch Woo Members and Subscribers to Klaviyo
-* Version: 0.8
+* Version: 0.9
 * Author: Peter Gerard
 * Author URI: https://pgerard.com/wordpress
 * Text Domain: pg-sync-for-klaviyo-and-woo-memberships-and-subscriptions
