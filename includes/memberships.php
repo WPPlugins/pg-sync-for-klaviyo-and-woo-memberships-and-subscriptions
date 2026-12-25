@@ -109,12 +109,12 @@ function kwms_member_change_event_to_klaviyo($user_id, $user_email, $event_prope
  * Get the WC Subscription object associated with a User Membership. 
  * If no subscription linked, looks at connected order.
  *
- * @param int|\WC_User_Membership $user_membership User membership ID or object.
+ * @param int|\WC_Memberships_User_Membership $user_membership User membership ID or object.
  * @return \WC_Subscription|false Returns the subscription object or false if not tied.
  */
 function kwms_get_subscription_from_user_membership( $user_membership ) {
     // 1. Ensure we have the user membership ID
-    $membership_id = $user_membership instanceof \WC_User_Membership 
+    $membership_id = $user_membership instanceof \WC_Memberships_User_Membership 
         ? $user_membership->get_id() 
         : (int) $user_membership;
 
@@ -122,13 +122,18 @@ function kwms_get_subscription_from_user_membership( $user_membership ) {
         return false;
     }
 
+    kwms_plugin_log( "obtaining subscription for membership ".$membership_id , 'DEBUG' );
+
     // 2. Fetch the tied subscription ID from membership meta
     $subscription_id = get_post_meta( $membership_id, '_subscription_id', true );
 
     // 3. Verify WooCommerce Subscriptions is active and return the object
     if ( $subscription_id && function_exists( 'wcs_get_subscription' ) ) {
+        kwms_plugin_log( "subscription found from postmeta ".$subscription_id , 'DEBUG' );
         return wcs_get_subscription( $subscription_id );
     }
+
+    kwms_plugin_log( "NO subscription found from postmeta" , 'DEBUG' );
 
     // 4. Try using the order, if it exists
     $member_order = $user_membership->get_order();
@@ -137,7 +142,10 @@ function kwms_get_subscription_from_user_membership( $user_membership ) {
     if (!empty($member_order) && !empty($member_product) && function_exists('wcs_get_subscriptions_for_order')) {
     
       $subs = wcs_get_subscriptions_for_order( $member_order, array('product_id' => $member_product->get_variation_id() )  );
+
+      kwms_plugin_log( "found ".count($subs). " subs" , 'DEBUG' );
       if (!empty($subs) && count($subs) > 0) {
+        // TODO select most recent subscription
         return array_shift($subs);
       }
     }  

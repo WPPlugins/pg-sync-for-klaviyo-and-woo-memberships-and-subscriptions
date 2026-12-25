@@ -88,7 +88,7 @@ function kwms_klaviyo_profile_import($user_id, $user_info, $profile_and_event_pr
   }
   else {
     kwms_plugin_log( 'Req - API Error ' . $response->status_code . ' on POST /profile-import', 'ERROR' );
-    kwms_plugin_log( 'klaviyo customer create/update API response:', 'ERROR' );
+    kwms_plugin_log( 'klaviyo customer '. $user_info->user_email . ' create/update API response:', 'ERROR' );
     kwms_plugin_log( $response->body, 'ERROR' );
     return false;
   }

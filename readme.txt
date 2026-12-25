@@ -3,8 +3,8 @@ Contributors: petergerard
 Donate link: https://paypal.me/pgice
 Tags: klaviyo, woocommerce memberships, woocommerce subscriptions
 Requires at least: 5.0
-Tested up to: 7.1
-Stable tag: 0.9
+Tested up to: 7.2
+Stable tag: 0.9.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -64,6 +64,10 @@ Yes, this plugin is free and open-source.
 1. Properties and events synched to Klaviyo.
 
 == Changelog ==
+
+= 0.9.1 =
+* Fix - Use Subscription linked to Membership with correct class name
+* Logging updates
 
 = 0.9 =
 * Improvement: Use Subscription linked to Membership instead of selecting from linked Orders (linked Orders still used as fallback)
